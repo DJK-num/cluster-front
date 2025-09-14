@@ -1,0 +1,125 @@
+1685492:C 14 Sep 2025 10:57:47.603 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1685492:C 14 Sep 2025 10:57:47.604 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=1685492, just started
+1685492:C 14 Sep 2025 10:57:47.604 # Configuration loaded
+1685492:M 14 Sep 2025 10:57:47.606 * monotonic clock: POSIX clock_gettime
+1685492:M 14 Sep 2025 10:57:47.608 * No cluster configuration found, I'm 080c809793e4ac14515f0dcb53cb4b71ca12e01d
+1685492:M 14 Sep 2025 10:57:47.614 * Running mode=cluster, port=7004.
+1685492:M 14 Sep 2025 10:57:47.614 # Server initialized
+1685492:M 14 Sep 2025 10:57:47.614 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1685492:M 14 Sep 2025 10:57:47.620 * Creating AOF base file appendonly-7004.aof.1.base.rdb on server start
+1685492:M 14 Sep 2025 10:57:47.631 * Creating AOF incr file appendonly-7004.aof.1.incr.aof on server start
+1685492:M 14 Sep 2025 10:57:47.633 * Ready to accept connections
+1685492:M 14 Sep 2025 10:57:49.735 # configEpoch set to 5 via CLUSTER SET-CONFIG-EPOCH
+1685492:M 14 Sep 2025 10:57:49.785 # IP address for this node updated to 127.0.0.1
+1685492:S 14 Sep 2025 10:57:51.739 * Before turning into a replica, using my own master parameters to synthesize a cached master: I may be able to synchronize with the new master with just a partial transfer.
+1685492:S 14 Sep 2025 10:57:51.739 * Connecting to MASTER 127.0.0.1:7001
+1685492:S 14 Sep 2025 10:57:51.739 * MASTER <-> REPLICA sync started
+1685492:S 14 Sep 2025 10:57:51.739 # Cluster state changed: ok
+1685492:S 14 Sep 2025 10:57:51.740 * Non blocking connect for SYNC fired the event.
+1685492:S 14 Sep 2025 10:57:51.740 * Master replied to PING, replication can continue...
+1685492:S 14 Sep 2025 10:57:51.741 * Trying a partial resynchronization (request f34f3b0fd7fec11920e3b7eccf005375ba5698e7:1).
+1685492:S 14 Sep 2025 10:57:56.621 * Full resync from master: 1149359d3947d9a2116e80d709aee44ee117ec92:0
+1685492:S 14 Sep 2025 10:57:56.624 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+1685492:S 14 Sep 2025 10:57:56.625 * Discarding previously cached master state.
+1685492:S 14 Sep 2025 10:57:56.626 * MASTER <-> REPLICA sync: Flushing old data
+1685492:S 14 Sep 2025 10:57:56.626 * MASTER <-> REPLICA sync: Loading DB in memory
+1685492:S 14 Sep 2025 10:57:56.633 * Loading RDB produced by version 7.0.15
+1685492:S 14 Sep 2025 10:57:56.633 * RDB age 0 seconds
+1685492:S 14 Sep 2025 10:57:56.633 * RDB memory usage when created 1.78 Mb
+1685492:S 14 Sep 2025 10:57:56.633 * Done loading RDB, keys loaded: 0, keys expired: 0.
+1685492:S 14 Sep 2025 10:57:56.633 * MASTER <-> REPLICA sync: Finished with success
+1685492:S 14 Sep 2025 10:57:56.633 * Creating AOF incr file temp-appendonly-7004.aof.incr on background rewrite
+1685492:S 14 Sep 2025 10:57:56.634 * Background append only file rewriting started by pid 1685619
+1685619:C 14 Sep 2025 10:57:56.640 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1685619.aof
+1685619:C 14 Sep 2025 10:57:56.641 * Fork CoW for AOF rewrite: current 0 MB, peak 0 MB, average 0 MB
+1685492:S 14 Sep 2025 10:57:56.668 * Background AOF rewrite terminated with success
+1685492:S 14 Sep 2025 10:57:56.668 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1685619.aof into appendonly-7004.aof.2.base.rdb
+1685492:S 14 Sep 2025 10:57:56.668 * Successfully renamed the temporary AOF incr file temp-appendonly-7004.aof.incr into appendonly-7004.aof.2.incr.aof
+1685492:S 14 Sep 2025 10:57:56.674 * Removing the history file appendonly-7004.aof.1.incr.aof in the background
+1685492:S 14 Sep 2025 10:57:56.674 * Removing the history file appendonly-7004.aof.1.base.rdb in the background
+1685492:S 14 Sep 2025 10:57:56.680 * Background AOF rewrite finished successfully
+1685492:S 14 Sep 2025 11:14:00.372 * 100 changes in 300 seconds. Saving...
+1685492:S 14 Sep 2025 11:14:00.372 * Background saving started by pid 1700829
+1700829:C 14 Sep 2025 11:14:00.383 * DB saved on disk
+1700829:C 14 Sep 2025 11:14:00.384 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1685492:S 14 Sep 2025 11:14:00.473 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:19:01.068 * 100 changes in 300 seconds. Saving...
+1685492:S 14 Sep 2025 11:19:01.069 * Background saving started by pid 1705256
+1705256:C 14 Sep 2025 11:19:01.081 * DB saved on disk
+1705256:C 14 Sep 2025 11:19:01.082 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1685492:S 14 Sep 2025 11:19:01.170 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:20:19.721 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:20:19.725 * Background saving started by pid 1706658
+1706658:C 14 Sep 2025 11:20:19.887 * DB saved on disk
+1706658:C 14 Sep 2025 11:20:19.889 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1685492:S 14 Sep 2025 11:20:19.928 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:21:20.000 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:21:20.014 * Background saving started by pid 1707703
+1707703:C 14 Sep 2025 11:21:20.950 * DB saved on disk
+1707703:C 14 Sep 2025 11:21:20.957 * Fork CoW for RDB: current 4 MB, peak 4 MB, average 2 MB
+1685492:S 14 Sep 2025 11:21:21.029 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:22:22.051 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:22:22.063 * Background saving started by pid 1708553
+1708553:C 14 Sep 2025 11:22:23.780 * DB saved on disk
+1708553:C 14 Sep 2025 11:22:23.788 * Fork CoW for RDB: current 18 MB, peak 18 MB, average 9 MB
+1685492:S 14 Sep 2025 11:22:23.808 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:23:24.038 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:23:24.039 * Background saving started by pid 1709484
+1709484:C 14 Sep 2025 11:23:24.052 * DB saved on disk
+1709484:C 14 Sep 2025 11:23:24.054 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1685492:S 14 Sep 2025 11:23:24.141 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:40:38.753 * 100 changes in 300 seconds. Saving...
+1685492:S 14 Sep 2025 11:40:38.754 * Background saving started by pid 1727345
+1727345:C 14 Sep 2025 11:40:38.770 * DB saved on disk
+1727345:C 14 Sep 2025 11:40:38.771 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 0 MB
+1685492:S 14 Sep 2025 11:40:38.859 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:40:45.682 * Starting automatic rewriting of AOF on 75438174% growth
+1685492:S 14 Sep 2025 11:40:45.693 * Creating AOF incr file appendonly-7004.aof.3.incr.aof on background rewrite
+1685492:S 14 Sep 2025 11:40:45.695 * Background append only file rewriting started by pid 1727409
+1727409:C 14 Sep 2025 11:40:46.223 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1727409.aof
+1727409:C 14 Sep 2025 11:40:46.225 * Fork CoW for AOF rewrite: current 2 MB, peak 2 MB, average 1 MB
+1685492:S 14 Sep 2025 11:40:46.309 * Background AOF rewrite terminated with success
+1685492:S 14 Sep 2025 11:40:46.310 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1727409.aof into appendonly-7004.aof.3.base.rdb
+1685492:S 14 Sep 2025 11:40:46.321 * Removing the history file appendonly-7004.aof.2.incr.aof in the background
+1685492:S 14 Sep 2025 11:40:46.321 * Removing the history file appendonly-7004.aof.2.base.rdb in the background
+1685492:S 14 Sep 2025 11:40:46.331 * Background AOF rewrite finished successfully
+1685492:S 14 Sep 2025 11:41:39.015 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:41:39.032 * Background saving started by pid 1728381
+1728381:C 14 Sep 2025 11:41:43.380 * DB saved on disk
+1728381:C 14 Sep 2025 11:41:43.386 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 1 MB
+1685492:S 14 Sep 2025 11:41:43.475 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:42:08.996 * Starting automatic rewriting of AOF on 2200% growth
+1685492:S 14 Sep 2025 11:42:09.005 * Creating AOF incr file appendonly-7004.aof.4.incr.aof on background rewrite
+1685492:S 14 Sep 2025 11:42:09.015 * Background append only file rewriting started by pid 1728720
+1728720:C 14 Sep 2025 11:42:10.424 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1728720.aof
+1728720:C 14 Sep 2025 11:42:10.433 * Fork CoW for AOF rewrite: current 19 MB, peak 19 MB, average 11 MB
+1685492:S 14 Sep 2025 11:42:10.453 * Background AOF rewrite terminated with success
+1685492:S 14 Sep 2025 11:42:10.454 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1728720.aof into appendonly-7004.aof.4.base.rdb
+1685492:S 14 Sep 2025 11:42:10.461 * Removing the history file appendonly-7004.aof.3.incr.aof in the background
+1685492:S 14 Sep 2025 11:42:10.461 * Removing the history file appendonly-7004.aof.3.base.rdb in the background
+1685492:S 14 Sep 2025 11:42:10.471 * Background AOF rewrite finished successfully
+1685492:S 14 Sep 2025 11:42:44.102 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:42:44.122 * Background saving started by pid 1729461
+1729461:C 14 Sep 2025 11:42:47.946 * DB saved on disk
+1729461:C 14 Sep 2025 11:42:47.958 * Fork CoW for RDB: current 25 MB, peak 25 MB, average 16 MB
+1685492:S 14 Sep 2025 11:42:48.026 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:42:51.277 * Starting automatic rewriting of AOF on 336% growth
+1685492:S 14 Sep 2025 11:42:51.285 * Creating AOF incr file appendonly-7004.aof.5.incr.aof on background rewrite
+1685492:S 14 Sep 2025 11:42:51.293 * Background append only file rewriting started by pid 1729536
+1729536:C 14 Sep 2025 11:42:54.302 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1729536.aof
+1729536:C 14 Sep 2025 11:42:54.312 * Fork CoW for AOF rewrite: current 16 MB, peak 16 MB, average 10 MB
+1685492:S 14 Sep 2025 11:42:54.350 * Background AOF rewrite terminated with success
+1685492:S 14 Sep 2025 11:42:54.351 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1729536.aof into appendonly-7004.aof.5.base.rdb
+1685492:S 14 Sep 2025 11:42:54.362 * Removing the history file appendonly-7004.aof.4.incr.aof in the background
+1685492:S 14 Sep 2025 11:42:54.362 * Removing the history file appendonly-7004.aof.4.base.rdb in the background
+1685492:S 14 Sep 2025 11:42:54.371 * Background AOF rewrite finished successfully
+1685492:S 14 Sep 2025 11:43:49.033 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:43:49.066 * Background saving started by pid 1730176
+1730176:C 14 Sep 2025 11:43:52.840 * DB saved on disk
+1730176:C 14 Sep 2025 11:43:52.850 * Fork CoW for RDB: current 27 MB, peak 27 MB, average 14 MB
+1685492:S 14 Sep 2025 11:43:52.878 * Background saving terminated with success
+1685492:S 14 Sep 2025 11:44:53.035 * 10000 changes in 60 seconds. Saving...
+1685492:S 14 Sep 2025 11:44:53.037 * Background saving started by pid 1731250
+1731250:C 14 Sep 2025 11:44:53.054 * DB saved on disk
+1731250:C 14 Sep 2025 11:44:53.057 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1685492:S 14 Sep 2025 11:44:53.140 * Background saving terminated with success

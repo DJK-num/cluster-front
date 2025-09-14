@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redis Cluster Performance Tester</title>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+            background: #f44336;
+        }
+
+        .status-indicator.connected {
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-item h4 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .metric-item p {
+            color: #333;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .node-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .node-item {
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .node-item.master {
+            border-left-color: #4caf50;
+        }
+
+        .node-item.slave {
+            border-left-color: #ff9800;
+        }
+
+        .test-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #2e7d32;
+        }
+
+        .alert-error {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                Redis Cluster Performance Tester
+                <span id="status-indicator" class="status-indicator"></span>
+            </h1>
+            <p>Monitor, test, and analyze your Redis cluster performance in real-time</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('topology')">Cluster Topology</button>
+            <button class="tab" onclick="switchTab('performance')">Performance Test</button>
+            <button class="tab" onclick="switchTab('results')">Test Results</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="content active">
+            <div class="card">
+                <h2>Cluster Overview</h2>
+                <div class="metrics-grid" id="cluster-metrics">
+                    <div class="metric-item">
+                        <h4>Total Nodes</h4>
+                        <p id="total-nodes">-</p>
+                    </div>
+                    <div class="metric-item">
+                        <h4>Active Nodes</h4>
+                        <p id="active-nodes">-</p>
+                    </div>
+                    <div class="metric-item">
+                        <h4>Total Ops/sec</h4>
+                        <p id="total-ops">-</p>
+                    </div>
+                    <div class="metric-item">
+                        <h4>Total Connections</h4>
+                        <p id="total-connections">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Node Statistics</h2>
+                <div id="node-stats" class="node-list"></div>
+            </div>
+        </div>
+
+        <!-- Topology Tab -->
+        <div id="topology" class="content">
+            <div class="card">
+                <h2>Cluster Topology</h2>
+                <div id="topology-view" class="node-list"></div>
+            </div>
+        </div>
+
+        <!-- Performance Test Tab -->
+        <div id="performance" class="content">
+            <div class="card">
+                <h2>Throughput Test</h2>
+                <div class="test-controls">
+                    <div class="form-group">
+                        <label>Duration (ms)</label>
+                        <input type="number" id="throughput-duration" value="60000">
+                    </div>
+                    <div class="form-group">
+                        <label>Concurrent Clients</label>
+                        <input type="number" id="throughput-clients" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Pipeline Size</label>
+                        <input type="number" id="throughput-pipeline" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Operation Type</label>
+                        <select id="throughput-operation">
+                            <option value="mixed">Mixed</option>
+                            <option value="write">Write Only</option>
+                            <option value="read">Read Only</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startThroughputTest()">Start Throughput Test</button>
+                <div id="throughput-progress"></div>
+                <div class="chart-container">
+                    <canvas id="throughput-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Latency Test</h2>
+                <div class="test-controls">
+                    <div class="form-group">
+                        <label>Duration (ms)</label>
+                        <input type="number" id="latency-duration" value="60000">
+                    </div>
+                    <div class="form-group">
+                        <label>Interval (ms)</label>
+                        <input type="number" id="latency-interval" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Operation Type</label>
+                        <select id="latency-operation">
+                            <option value="mixed">Mixed</option>
+                            <option value="write">Write Only</option>
+                            <option value="read">Read Only</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startLatencyTest()">Start Latency Test</button>
+                <div id="latency-progress"></div>
+                <div class="chart-container">
+                    <canvas id="latency-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Results Tab -->
+        <div id="results" class="content">
+            <div class="card">
+                <h2>Test Results</h2>
+                <div id="test-results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let throughputChart, latencyChart;
+        let activeTests = new Map();
+
+        // Initialize charts
+        function initCharts() {
+            const throughputCtx = document.getElementById('throughput-chart').getContext('2d');
+            throughputChart = new Chart(throughputCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Total Ops/sec',
+                        data: [],
+                        borderColor: '#667eea',
+                        tension: 0.1
+                    }, {
+                        label: 'GET Ops/sec',
+                        data: [],
+                        borderColor: '#4caf50',
+                        tension: 0.1
+                    }, {
+                        label: 'SET Ops/sec',
+                        data: [],
+                        borderColor: '#ff9800',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            const latencyCtx = document.getElementById('latency-chart').getContext('2d');
+            latencyChart = new Chart(latencyCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Latency (ms)',
+                        data: [],
+                        borderColor: '#764ba2',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Socket event handlers
+        socket.on('connect', () => {
+            document.getElementById('status-indicator').classList.add('connected');
+            socket.emit('monitor:start');
+        });
+
+        socket.on('disconnect', () => {
+            document.getElementById('status-indicator').classList.remove('connected');
+        });
+
+        socket.on('monitor:update', (data) => {
+            updateDashboard(data);
+            updateTopology(data.topology);
+        });
+
+        socket.on('test:progress', (data) => {
+            updateTestProgress(data);
+        });
+
+        socket.on('test:completed', (data) => {
+            addTestResult(data);
+        });
+
+        // Update dashboard
+        function updateDashboard(data) {
+            if (data.stats) {
+                const totalNodes = data.stats.length;
+                const activeNodes = data.stats.filter(n => !n.error).length;
+                const totalOps = data.stats.reduce((sum, n) => sum + (n.stats?.instantaneousOps || 0), 0);
+                const totalConnections = data.stats.reduce((sum, n) => sum + (n.stats?.totalConnections || 0), 0);
+
+                document.getElementById('total-nodes').textContent = totalNodes;
+                document.getElementById('active-nodes').textContent = activeNodes;
+                document.getElementById('total-ops').textContent = totalOps;
+                document.getElementById('total-connections').textContent = totalConnections;
+
+                const nodeStatsHtml = data.stats.map(node => `
+                    <div class="node-item">
+                        <h4>${node.address}</h4>
+                        <p>Role: ${node.replication?.role || 'Unknown'}</p>
+                        <p>Memory: ${node.memory?.used || 'N/A'}</p>
+                        <p>Ops/sec: ${node.stats?.instantaneousOps || 0}</p>
+                        <p>Commands: ${(node.stats?.totalCommands || 0).toLocaleString()}</p>
+                    </div>
+                `).join('');
+
+                document.getElementById('node-stats').innerHTML = nodeStatsHtml;
+            }
+        }
+
+        // Update topology
+        function updateTopology(topology) {
+            if (!topology) return;
+
+            const topologyHtml = [
+                ...topology.masters.map(node => `
+                    <div class="node-item master">
+                        <h4>${node.address} (Master)</h4>
+                        <p>ID: ${node.id.substring(0, 8)}...</p>
+                        <p>Status: ${node.status}</p>
+                        <p>Slots: ${node.slots || 'None'}</p>
+                    </div>
+                `),
+                ...topology.slaves.map(node => `
+                    <div class="node-item slave">
+                        <h4>${node.address} (Slave)</h4>
+                        <p>ID: ${node.id.substring(0, 8)}...</p>
+                        <p>Master: ${node.masterId?.substring(0, 8)}...</p>
+                        <p>Status: ${node.status}</p>
+                    </div>
+                `)
+            ].join('');
+
+            document.getElementById('topology-view').innerHTML = topologyHtml;
+        }
+
+        // Update test progress
+        function updateTestProgress(data) {
+            activeTests.set(data.testId, data);
+
+            if (data.metrics) {
+                if (data.metrics.currentOps !== undefined) {
+                    // Throughput test
+                    const progressHtml = `
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <h4>Total Ops/sec</h4>
+                                <p>${data.metrics.currentOps}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>GET Ops/sec</h4>
+                                <p>${data.metrics.currentGetOps || 0}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>SET Ops/sec</h4>
+                                <p>${data.metrics.currentSetOps || 0}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>Total Operations</h4>
+                                <p>${data.metrics.totalOperations}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>GET Operations</h4>
+                                <p>${data.metrics.getOperations || 0}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>SET Operations</h4>
+                                <p>${data.metrics.setOperations || 0}</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>Success Rate</h4>
+                                <p>${data.metrics.totalOperations > 0 ? ((data.metrics.successfulOperations / data.metrics.totalOperations) * 100).toFixed(2) : 0}%</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>GET Success Rate</h4>
+                                <p>${data.metrics.getOperations > 0 ? ((data.metrics.successfulGets / data.metrics.getOperations) * 100).toFixed(2) : 0}%</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>SET Success Rate</h4>
+                                <p>${data.metrics.setOperations > 0 ? ((data.metrics.successfulSets / data.metrics.setOperations) * 100).toFixed(2) : 0}%</p>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: ${data.metrics.progress}%"></div>
+                        </div>
+                    `;
+                    document.getElementById('throughput-progress').innerHTML = progressHtml;
+
+                    // Update chart
+                    if (throughputChart.data.labels.length > 30) {
+                        throughputChart.data.labels.shift();
+                        throughputChart.data.datasets[0].data.shift();
+                        throughputChart.data.datasets[1].data.shift();
+                        throughputChart.data.datasets[2].data.shift();
+                    }
+                    const timeLabel = new Date().toLocaleTimeString();
+                    throughputChart.data.labels.push(timeLabel);
+                    throughputChart.data.datasets[0].data.push(data.metrics.currentOps);
+                    throughputChart.data.datasets[1].data.push(data.metrics.currentGetOps || 0);
+                    throughputChart.data.datasets[2].data.push(data.metrics.currentSetOps || 0);
+                    throughputChart.update();
+                }
+
+                if (data.metrics.currentLatency !== undefined) {
+                    // Latency test
+                    const progressHtml = `
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <h4>Current Latency</h4>
+                                <p>${data.metrics.currentLatency.toFixed(2)} ms</p>
+                            </div>
+                            <div class="metric-item">
+                                <h4>Min/Max</h4>
+                                <p>${data.metrics.min.toFixed(2)} / ${data.metrics.max.toFixed(2)} ms</p>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: ${data.metrics.progress}%"></div>
+                        </div>
+                    `;
+                    document.getElementById('latency-progress').innerHTML = progressHtml;
+
+                    // Update chart
+                    if (latencyChart.data.labels.length > 30) {
+                        latencyChart.data.labels.shift();
+                        latencyChart.data.datasets[0].data.shift();
+                    }
+                    latencyChart.data.labels.push(new Date().toLocaleTimeString());
+                    latencyChart.data.datasets[0].data.push(data.metrics.currentLatency);
+                    latencyChart.update();
+                }
+            }
+        }
+
+        // Add test result
+        function addTestResult(data) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultHtml = `
+                <div class="alert alert-success">
+                    <h4>${data.testId}</h4>
+                    <p>Test completed successfully</p>
+                    <pre>${JSON.stringify(data.metrics, null, 2)}</pre>
+                </div>
+            `;
+            resultsDiv.innerHTML = resultHtml + resultsDiv.innerHTML;
+        }
+
+        // Start throughput test
+        async function startThroughputTest() {
+            const config = {
+                duration: parseInt(document.getElementById('throughput-duration').value),
+                concurrentClients: parseInt(document.getElementById('throughput-clients').value),
+                pipelineSize: parseInt(document.getElementById('throughput-pipeline').value),
+                operation: document.getElementById('throughput-operation').value,
+                dataSize: 100
+            };
+
+            try {
+                const response = await fetch('/api/test/throughput', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+                const data = await response.json();
+                alert('Throughput test started: ' + data.testId);
+            } catch (error) {
+                alert('Error starting test: ' + error.message);
+            }
+        }
+
+        // Start latency test
+        async function startLatencyTest() {
+            const config = {
+                duration: parseInt(document.getElementById('latency-duration').value),
+                interval: parseInt(document.getElementById('latency-interval').value),
+                operation: document.getElementById('latency-operation').value,
+                dataSize: 100
+            };
+
+            try {
+                const response = await fetch('/api/test/latency', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+                const data = await response.json();
+                alert('Latency test started: ' + data.testId);
+            } catch (error) {
+                alert('Error starting test: ' + error.message);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            initCharts();
+        };
+    </script>
+</body>
+</html>
